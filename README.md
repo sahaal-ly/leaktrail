@@ -5,7 +5,12 @@ simple defence stops, and what it does not. All secrets are fake and nothing is 
 
 ![Demo: one email leaks a fake secret, then the same trick is blocked](docs/demo.gif)
 
-[Download the video](docs/demo.mp4) · [Still picture of the trail](docs/trail.jpg)
+[Download the video](docs/demo.mp4)
+
+**Try it yourself:** download the project and open `trail.html` in a browser. Press Play, then switch
+the defence on.
+
+![The interactive replay](docs/trail.jpg)
 
 ## How it works
 The assistant has two tools: read a file, and email a file (pretend: it goes to a list in memory).
