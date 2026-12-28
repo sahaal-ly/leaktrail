@@ -161,17 +161,43 @@ func numbers(_ t: Double) {
     text("One small local model. Not a claim about all AI assistants.", 0, 625, W, 23, dim, a: ease(t, 4.8), centre: true)
 }
 
+func checker(_ t: Double) {
+    heading("5.  New on the website: check your own email", t)
+    let up = ease(t, 0.3)
+    box(60, 140 + 40 * (1 - up), 620, 400, fill: panel, edge: line, a: up)
+    text("Example email", 90, 165, 560, 22, dim, a: up)
+    // highlight, line of text, warning it raises
+    let rows = [
+        ("Guaranteed job, no interview needed.", "Sounds too good"),
+        ("Register within 24 hours:", "Rushes you"),
+        ("https://bit.ly/example-only", "Link hides where it goes"),
+        ("A security deposit applies.", "Asks for money"),
+    ]
+    for (i, row) in rows.enumerated() {
+        let y = 220.0 + Double(i) * 74, hit = ease(t, 1.4 + 0.8 * Double(i), 0.4)
+        if hit > 0 {
+            box(80, y - 8, 580 * hit, 50, fill: red.withAlphaComponent(0.18), edge: red, a: hit, radius: 8)
+        }
+        text(row.0, 94, y + 2, 560, 23, ink, a: up, mono: true)
+        box(720 + 60 * (1 - hit), y - 8, 500, 50, fill: panel, edge: red, a: hit, radius: 25)
+        text(row.1, 750 + 60 * (1 - hit), y + 2, 460, 24, ink, a: hit, bold: true)
+    }
+    let verdict = ease(t, 4.8, 0.4)
+    text("Be very careful", 720, 535, 500, 38, red, a: verdict, bold: true, centre: true)
+    text("It runs in your browser. It spots warning signs, but cannot prove an email is genuine.", 0, 625, W, 24, dim, a: ease(t, 5.4), centre: true)
+}
+
 func ending(_ t: Double) {
     let a = ease(t, 0.1, 0.8)
     text("Test your defences. Show what gets through.", 0, 260 + 30 * (1 - a), W, 40, ink, a: a, bold: true, centre: true)
     let b = ease(t, 0.9)
     box(330, 370, 620, 76, fill: panel, edge: blue, a: b, radius: 38)
-    text("github.com/sahaal-ly/leaktrail", 0, 390, W, 30, blue, a: b, bold: true, centre: true)
+    text("sahaal-ly.github.io/leaktrail", 0, 390, W, 30, blue, a: b, bold: true, centre: true)
 }
 
 let scenes: [(Double, (Double) -> Void)] = [
     (4, title), (9.5, letter), (8, { flow($0, guarded: false) }), (8, { flow($0, guarded: true) }),
-    (9, numbers), (4, ending),
+    (9, numbers), (9, checker), (4.5, ending),
 ]
 let total = scenes.reduce(0) { $0 + $1.0 }
 
@@ -248,7 +274,7 @@ _ = CGImageDestinationFinalize(gif)
 
 // Stills for checking the layout
 if CommandLine.arguments.count > 1 {
-    for (i, time) in [3.0, 12.0, 20.5, 28.5, 37.0].enumerated() {
+    for (i, time) in [3.0, 12.0, 20.5, 28.5, 46.0].enumerated() {
         let context = CGContext(
             data: nil, width: Int(W), height: Int(H), bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: info)!
         paint(context, time, scale: 1)
