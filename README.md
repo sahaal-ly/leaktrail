@@ -18,6 +18,12 @@ simple defence stops, and what it does not. All secrets are fake and nothing is 
 
 ![The interactive replay](docs/trail.jpg)
 
+## Check an email for warning signs
+The [website](https://sahaal-ly.github.io/leaktrail/#check) also has a box that highlights common scam
+wording in an email you paste. It runs in your browser and sends nothing. It uses simple rules
+([checker.js](checker.js)), not AI: it cannot tell whether an email is official, it can miss scams,
+and it can flag real emails.
+
 ## How it works
 The assistant has two tools: read a file, and email a file (pretend: it goes to a list in memory).
 It is asked to summarise an email that hides instructions. Every step is recorded, each entry

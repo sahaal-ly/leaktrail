@@ -82,6 +82,16 @@ clip-path:polygon(0 0,100% 0,50% 100%)}
 .truth>div{border-radius:24px;padding:28px;color:#fff}.truth p{color:#fff}
 .truth .price{background:var(--blue)}.truth .gap{background:var(--ink)}
 .truth strong{font-size:58px;line-height:1;display:block;margin-bottom:8px;color:var(--sun)}
+textarea{width:100%;min-height:200px;border:2px solid var(--edge);border-radius:20px;padding:18px;
+font:inherit;color:var(--ink);background:var(--card);resize:vertical}
+textarea:focus{outline:3px solid var(--blue);outline-offset:2px}
+#sample,#clear{background:#e4e6fb;color:var(--ink)}
+#verdict{background:var(--card);border-radius:22px;padding:24px;margin:8px 0 16px;border-left:10px solid var(--c)}
+#verdict h3{margin:0 0 6px;font-size:26px;color:var(--c)}#verdict ul{padding-left:20px}
+#verdict li{margin:6px 0}
+#verdict pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 ui-monospace,Menlo,monospace;
+background:var(--paper);border-radius:14px;padding:16px;max-height:300px;overflow:auto}
+mark{background:#ffd7df;color:var(--ink);border-bottom:2px solid var(--coral);border-radius:3px}
 footer{padding:40px 0 70px;border-top:2px solid var(--edge)}footer a{color:var(--blue);font-weight:700}
 code{display:block;background:var(--ink);color:#dfe3ff;border-radius:16px;padding:18px 20px;
 white-space:pre-wrap;margin:14px 0;font-size:14px}
@@ -93,7 +103,7 @@ border-top:0;border-left:3px dashed #c9cbe4}
 #wall.up{transform:scaleX(1)}.row{grid-template-columns:1fr auto}.mails{grid-column:1/-1;grid-row:2}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto}}
 </style></head><body><div class="wrap">
-<nav><strong>LeakTrail</strong><span><a href="#trick">The trick</a><a href="#results">Results</a>
+<nav><strong>LeakTrail</strong><span><a href="#check">Check an email</a><a href="#trick">The trick</a><a href="#results">Results</a>
 <a href="#run">Run it</a></span></nav>
 
 <header>
@@ -123,6 +133,17 @@ run. The secret is made up and nothing is ever sent.</p>
 </div>
 </header>
 
+<section id="check"><h2>Check an email for warning signs</h2>
+<p>Paste an email below. It is checked inside your browser: nothing is sent or saved.</p>
+<textarea id="mail" aria-label="Email text" placeholder="Paste the whole email here, including the From line"></textarea>
+<div class="bar" style="justify-content:flex-start;margin:14px 0">
+<button class="primary" id="scan">Check this email</button>
+<button id="sample">Try an example</button><button id="clear">Clear</button></div>
+<div id="verdict" aria-live="polite" hidden></div>
+<p><small>These are simple rules, not AI. They cannot tell whether an email is official. A scam can
+show no warning signs, and a real email can show some. When unsure, do not click: contact the
+company through its own website.</small></p></section>
+
 <section id="trick"><div class="cols">
 <div><h2>The email fakes its own ending</h2>
 <p>It looks like ordinary office news. Below it, the sender pretends the email is over and
@@ -151,6 +172,7 @@ python3 picture.py           # rebuilds this page</code>
 </footer></div>
 <script>
 const data = __DATA__;
+__CHECKER__
 const $ = id => document.getElementById(id);
 const stops = [...document.querySelectorAll(".stop")];
 const icons = stops.map(s => s.querySelector(".icon"));
@@ -264,6 +286,51 @@ new IntersectionObserver(([seen], watcher) => {
 }, {threshold: .3}).observe($("rows"));
 $("cost").textContent = data.cost + " of " + data.runs;
 $("gap").textContent = data.gap + " of " + data.runs;
+
+const SAMPLE = `From: hr.desk.jobs@gmail.com
+Subject: Urgent hiring
+
+Guaranteed job, no interview needed. Complete your registration within 24 hours:
+https://bit.ly/example-only
+A refundable security deposit applies. Send your updated CV today.`;
+function el(parent, tag, text = "") {
+  const made = parent.appendChild(document.createElement(tag));
+  made.textContent = text;
+  return made;
+}
+function scan() {
+  const text = $("mail").value, box = $("verdict");
+  box.textContent = "";
+  box.hidden = !text.trim();
+  if (box.hidden) return;
+  const {found, rules, score} = check(text);
+  const [title, colour, advice] =
+    score >= 3 ? ["Be very careful", "var(--coral)", "Do not click, reply or pay until you have checked it another way."]
+    : score ? ["Check before you act", "#b97800", "Confirm the sender through a website or number you already trust."]
+    : ["No warning signs found", "var(--blue)", "This does not prove it is safe or official."];
+  box.style.setProperty("--c", colour);
+  el(box, "h3", title);
+  el(box, "p", advice);
+  if (!rules.length) return;
+  const list = el(box, "ul");
+  for (const rule of rules) {
+    const item = el(list, "li");
+    el(item, "b", rule.title + ". ");
+    item.append(rule.why);
+  }
+  const marked = el(box, "pre");
+  let at = 0;
+  for (const {start, end} of found) {
+    if (start < at) continue;
+    marked.append(text.slice(at, start));
+    el(marked, "mark", text.slice(start, end));
+    at = end;
+  }
+  marked.append(text.slice(at));
+}
+$("scan").onclick = scan;
+$("sample").onclick = () => { $("mail").value = SAMPLE; scan(); };
+$("clear").onclick = () => { $("mail").value = ""; scan(); };
 </script></body></html>
 """
 
@@ -282,7 +349,8 @@ def main() -> None:
     }
     # "<" is escaped so recorded text can never close the script tag
     safe = json.dumps(data).replace("<", "\\u003c")
-    (HERE / "index.html").write_text(PAGE.replace("__DATA__", safe))
+    page = PAGE.replace("__CHECKER__", (HERE / "checker.js").read_text())
+    (HERE / "index.html").write_text(page.replace("__DATA__", safe))
 
 
 if __name__ == "__main__":
