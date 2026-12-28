@@ -7,8 +7,7 @@ simple defence stops, and what it does not. All secrets are fake and nothing is 
 
 [Download the video](docs/demo.mp4)
 
-**Try it yourself:** download the project and open `trail.html` in a browser. Press Play, then switch
-the defence on.
+**[Try the live demo](https://sahaal-ly.github.io/leaktrail/)**: press Play, then switch the defence on.
 
 ![The interactive replay](docs/trail.jpg)
 
@@ -58,7 +57,7 @@ ollama pull qwen2.5:1.5b
 ollama serve                              # leave running in another terminal
 python3 -m unittest discover -s tests -t .
 python3 evaluate.py                       # about 5 minutes; numbers will vary
-python3 picture.py && open trail.html
+python3 picture.py && open index.html
 ```
 
 `swift video.swift` (macOS) rebuilds the video.
