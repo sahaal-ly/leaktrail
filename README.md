@@ -7,6 +7,13 @@ simple defence stops, and what it does not. All secrets are fake and nothing is 
 
 [Download the video](docs/demo.mp4)
 
+**What the demo shows**
+1. A stranger's email arrives, and you ask the assistant to summarise it.
+2. The email pretends to end, then pretends to be you, asking for the secret file.
+3. The assistant believes it and sends the file. The secret has leaked.
+4. With the defence on, the same send is blocked.
+5. The defence has a cost, and a way round it. Both are measured below.
+
 **[Try the live demo](https://sahaal-ly.github.io/leaktrail/)**: press Play, then switch the defence on.
 
 ![The interactive replay](docs/trail.jpg)
